@@ -234,6 +234,23 @@ trait ApplicationTestCaseTrait
         return $this->client->getResponse()->getContent();
     }
 
+    /**
+     * Kept here, with the response it reads: a status that is not the one
+     * expected shows an extract of it (`assertStatusCodeEquals()`), in every
+     * test opening pages, not only in those reading the document.
+     */
+    public function getBody(?Crawler $crawler = null): string
+    {
+        $crawler ??= $this->getCurrentCrawler();
+        $body = $crawler->filter('body');
+
+        if ($body->count()) {
+            return $body->html();
+        }
+
+        return $this->content();
+    }
+
     public function getResponseCode(): int
     {
         return $this->client->getResponse()->getStatusCode();

@@ -17,6 +17,7 @@ use function str_starts_with;
 
 use Wexample\Helpers\Helper\ClassHelper;
 use Wexample\Helpers\Helper\TextHelper;
+use Wexample\SymfonyHelpers\Controller\AbstractEntityController;
 use Wexample\SymfonyHelpers\Helper\FileHelper;
 use Wexample\SymfonyTemplate\Helper\TemplateHelper;
 

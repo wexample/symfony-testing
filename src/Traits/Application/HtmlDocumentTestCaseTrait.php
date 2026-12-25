@@ -22,18 +22,6 @@ trait HtmlDocumentTestCaseTrait
         return $nodes->getNode($index);
     }
 
-    public function getBody(?Crawler $crawler = null): string
-    {
-        $crawler ??= $this->getCurrentCrawler();
-        $body = $crawler->filter('body');
-
-        if ($body->count()) {
-            return $body->html();
-        }
-
-        return $this->content();
-    }
-
     public function nodeHasClass(
         $node,
         string $className

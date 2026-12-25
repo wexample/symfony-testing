@@ -162,11 +162,17 @@ trait LoggingTestCaseTrait
         /** @var ParameterBagInterface $parameterBag */
         $parameterBag = self::getContainer()->get(ParameterBagInterface::class);
 
+        // The length symfony-api sets, where it is installed; without it the
+        // parameter is not there to read.
+        $length = $parameterBag->has('api_test_error_log_length')
+            ? $parameterBag->get('api_test_error_log_length')
+            : null;
+
         $this->logSecondary(
             substr(
                 $this->getBody(),
                 0,
-                $parameterBag->get('api_test_error_log_length') ?: 1000
+                $length ?: 1000
             ),
             $indent
         );

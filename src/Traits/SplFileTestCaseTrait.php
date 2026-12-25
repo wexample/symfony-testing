@@ -11,6 +11,7 @@ use function str_ends_with;
 use function strlen;
 use function substr;
 
+use Wexample\SymfonyHelpers\Controller\AbstractEntityController;
 use Wexample\SymfonyHelpers\Helper\BundleHelper;
 
 /**
