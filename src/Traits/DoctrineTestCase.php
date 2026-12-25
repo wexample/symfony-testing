@@ -66,7 +66,10 @@ trait DoctrineTestCase
         ?int $startingId = null
     ): void {
         if (is_null($startingId)) {
-            $startingId = $this->buildTestingTableIncrement($tableName);
+            // Where the increment was set for this test, when it was:
+            // computed again, it would stand above the rows the test has
+            // just written, and none of them would go.
+            $startingId = $this->startingIds[$tableName] ?? $this->buildTestingTableIncrement($tableName);
         }
 
         $this->log('Cleaning up data from table "'.$tableName.'", starting at '.$startingId);
@@ -79,7 +82,10 @@ trait DoctrineTestCase
         $conn = $this->getEntityManager()->getConnection();
         $lastId = (int) $conn->fetchOne("SELECT MAX(id) FROM $tableName");
 
-        return ceil($lastId / 10000) * 10000;
+        // The next ten thousand, strictly above the last row: rounded up, a
+        // row numbered 10000 would be the boundary itself, and deleted with
+        // the rows of the tests.
+        return (intdiv($lastId, 10000) + 1) * 10000;
     }
 
     public function setTestingDatabaseIncrement(string $tableName): int
