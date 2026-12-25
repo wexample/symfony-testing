@@ -250,7 +250,8 @@ final class ScenarioContext
      * answer is checked — no server error, no translation key left raw in a
      * page, JSON readable where it says it is JSON — and what fails is kept
      * for the report. Redirects are answers, not followed: the login page a
-     * visitor is sent to is not visited for it.
+     * visitor is sent to is not visited for it — and a walk whose pages all
+     * answered that way, none read, is reported as well.
      *
      * @return int the pages visited
      */
@@ -259,6 +260,7 @@ final class ScenarioContext
         $this->as($exploration->actor);
         $queue = [];
         $visited = [];
+        $read = 0;
 
         foreach ($exploration->start as $start) {
             $queue[] = [$this->startUrl($start), 0];
@@ -271,11 +273,17 @@ final class ScenarioContext
                 continue;
             }
 
-            $visited[$url] = true;
             $response = $this->request(Request::METHOD_GET, $url);
+            $visited[$url] = $response->getStatusCode();
             $this->checkPage($exploration->actor, $url, $response);
 
-            if ($depth >= $exploration->depth || ! $response->isSuccessful() || ! $this->isHtml($response)) {
+            if (! $response->isSuccessful()) {
+                continue;
+            }
+
+            ++$read;
+
+            if ($depth >= $exploration->depth || ! $this->isHtml($response)) {
                 continue;
             }
 
@@ -286,6 +294,19 @@ final class ScenarioContext
                     $queue[] = [$next, $depth + 1];
                 }
             }
+        }
+
+        // Pages were asked and none was read — each start page a redirect,
+        // or refused —: nothing was checked, which is said rather than
+        // counted as a walk.
+        if ($visited && 0 === $read) {
+            $this->accessFailures[] = sprintf(
+                'explore %s: no page was read, each of the %d asked redirects or is refused (%s → %d)',
+                $exploration->actor,
+                count($visited),
+                array_key_first($visited),
+                reset($visited)
+            );
         }
 
         return count($visited);

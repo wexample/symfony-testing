@@ -174,11 +174,30 @@ final class ScenarioFixtures
         $merged = [];
 
         foreach ($config['imports'] ?? [] as $import) {
-            $merged = array_replace_recursive($merged, self::load(dirname($path) . '/' . $import));
+            $merged = self::merge($merged, self::load(dirname($path) . '/' . $import));
         }
         unset($config['imports']);
 
-        return array_replace_recursive($merged, $config);
+        return self::merge($merged, $config);
+    }
+
+    /**
+     * What is keyed is merged key by key, `$over` winning; a list is taken
+     * whole. Laid over the other position by position, `roles: [ROLE_USER]`
+     * over an imported `[ROLE_ADMIN, ROLE_SUPER_ADMIN]` would keep the
+     * second role.
+     */
+    private static function merge(array $base, array $over): array
+    {
+        foreach ($over as $key => $value) {
+            $both = is_array($value) && is_array($base[$key] ?? null);
+
+            $base[$key] = $both && ! array_is_list($value) && ! array_is_list($base[$key])
+                ? self::merge($base[$key], $value)
+                : $value;
+        }
+
+        return $base;
     }
 
     /**

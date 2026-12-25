@@ -31,6 +31,51 @@ class ScenarioFixturesTest extends TestCase
         $this->assertSame(AccessExpectation::NOT_FOUND, $fixtures->tasks['read_verdict']->expect['carol']);
     }
 
+    public function testAListWrittenInAFileReplacesTheOneItImports(): void
+    {
+        $directory = sys_get_temp_dir() . '/scenario_fixtures_' . bin2hex(random_bytes(4));
+        mkdir($directory);
+        file_put_contents($directory . '/actors.yaml', <<<'YAML'
+actors:
+    admin: { user: bob, roles: [ROLE_ADMIN, ROLE_SUPER_ADMIN], with: { team: staff } }
+    member: { user: alice }
+lanes:
+    reviewer: [admin, member]
+explore:
+    admin: { start: [admin_index, admin_users], skip: ['^/_', 'logout'] }
+YAML);
+        file_put_contents($directory . '/scenario.yaml', <<<'YAML'
+imports: [actors.yaml]
+actors:
+    admin: { roles: [ROLE_USER], with: { desk: front } }
+lanes:
+    reviewer: [member]
+explore:
+    admin: { start: [home], skip: [] }
+YAML);
+
+        try {
+            $fixtures = ScenarioFixtures::fromFile($directory . '/scenario.yaml');
+        } finally {
+            unlink($directory . '/actors.yaml');
+            unlink($directory . '/scenario.yaml');
+            rmdir($directory);
+        }
+
+        // A list is what the file says, whole: not its items laid over the
+        // imported ones position by position, the administrator keeping a
+        // role the file took away.
+        $this->assertSame(['ROLE_USER'], $fixtures->getActor('admin')->roles);
+        $this->assertSame(['reviewer' => ['member']], $fixtures->lanes);
+        $this->assertSame(['home'], $fixtures->explore['admin']->start);
+        $this->assertSame([], $fixtures->explore['admin']->skip);
+
+        // What is keyed is still merged, key by key.
+        $this->assertSame('bob', $fixtures->getActor('admin')->user);
+        $this->assertSame(['team' => 'staff', 'desk' => 'front'], $fixtures->getActor('admin')->with);
+        $this->assertSame('alice', $fixtures->getActor('member')->user);
+    }
+
     public function testRefusesAnUnknownActor(): void
     {
         $this->expectException(InvalidArgumentException::class);

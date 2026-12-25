@@ -47,6 +47,33 @@ class ExplorationTest extends AbstractScenarioTestCase
         $this->assertCount(3, $context->getAccessFailures());
     }
 
+    public function testAWalkThatReadsNoPageIsReported(): void
+    {
+        $context = $this->startScenario(ScenarioFixtures::fromArray([
+            'login_route' => 'login',
+            'actors' => ['visitor' => null, 'alice' => ['user' => 'alice']],
+        ]));
+
+        // Its only start page sends the visitor to the login page: one page
+        // asked, none read, nothing checked.
+        $this->assertSame(1, $context->explore(new ExplorationDefinition('visitor', ['note_new'])));
+        $this->assertSame(
+            ['explore visitor: no page was read, each of the 1 asked redirects or is refused (/notes/new → 302)'],
+            $context->getAccessFailures()
+        );
+    }
+
+    public function testARedirectMetAmongPagesReadIsOnlyAnAnswer(): void
+    {
+        $context = $this->startScenario(ScenarioFixtures::fromArray([
+            'login_route' => 'login',
+            'actors' => ['visitor' => null],
+        ]));
+
+        $this->assertSame(2, $context->explore(new ExplorationDefinition('visitor', ['note_new', 'home'])));
+        $this->assertSame([], $context->getAccessFailures());
+    }
+
     public function testTheSectionRunsFromTheFile(): void
     {
         $this->assertExploration(self::RESOURCES . 'explore.yaml');
