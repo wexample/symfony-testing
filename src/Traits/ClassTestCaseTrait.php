@@ -47,7 +47,7 @@ trait ClassTestCaseTrait
         string $cousinBasePath,
         string $cousinSuffix = ''
     ): void {
-        $cousinClass = ClassHelper::getCousin(
+        $cousinClass = ClassHelper::getClassCousin(
             $className,
             $classBasePath,
             $classSuffix,

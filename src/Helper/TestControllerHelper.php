@@ -83,7 +83,7 @@ class TestControllerHelper
 
         $bundleNamespace = self::buildClassBundleNamespace($controllerClass);
 
-        $testControllerClass = ClassHelper::getCousin(
+        $testControllerClass = ClassHelper::getClassCousin(
             $controllerClass,
             ClassHelper::NAMESPACE_SEPARATOR.$bundleNamespace.ClassHelper::NAMESPACE_SEPARATOR,
             '',
@@ -122,7 +122,7 @@ class TestControllerHelper
         $roleNamespace = self::buildControllerRoleNamespace($testControllerClass);
         $role = current(explode(ClassHelper::NAMESPACE_SEPARATOR, substr($testControllerClass, strlen($roleNamespace))));
 
-        $controllerClass = ClassHelper::getCousin(
+        $controllerClass = ClassHelper::getClassCousin(
             $testControllerClass,
             $roleNamespace.$role.ClassHelper::NAMESPACE_SEPARATOR,
             'Test',
