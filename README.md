@@ -1,6 +1,6 @@
 # symfony_testing
 
-Version: 7.0.13
+Version: 8.0.0
 
 Testing helpers for Symfony / PhpUnit
 
