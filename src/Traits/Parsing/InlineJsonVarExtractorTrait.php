@@ -81,7 +81,9 @@ trait InlineJsonVarExtractorTrait
                     continue;
                 }
 
-                if ($ch === '\\\\') {
+                // One backslash: compared with two, a single character would
+                // never match, and `\"` would end the string for the scanner.
+                if ($ch === '\\') {
                     $escape = true;
 
                     continue;
