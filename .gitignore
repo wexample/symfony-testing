@@ -57,4 +57,5 @@ coverage*.lcov
 /out/
 /coverage/
 /tests/Fixtures/App/var/
+/tests/Fixtures/App/config/reference.php
 /node_modules
