@@ -4,7 +4,7 @@ domains: []
 git:
   publication_strategy: main_push
 global:
-  name: symfony_testing
+  name: symfony-testing
   type: app
   version: 8.0.1
 wex:
