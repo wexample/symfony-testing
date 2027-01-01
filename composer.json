@@ -3,7 +3,7 @@
   "description": "Testing helpers for Symfony / PhpUnit",
   "type": "library",
   "license": "MIT",
-  "version": "8.0.2",
+  "version": "8.0.3",
   "autoload": {
     "psr-4": {
       "Wexample\\SymfonyTesting\\": "src/"
@@ -24,7 +24,7 @@
   "require": {
     "php": ">=8.5",
     "symfony/security-bundle": "^7.4 || ^8.0",
-    "wexample/php-date": ">=4.0.0",
+    "wexample/php-date": ">=4.1.0",
     "wexample/symfony-helpers": ">=21.0.0",
     "wexample/symfony-template": ">=3.0.0",
     "symfony/browser-kit": "^7.4 || ^8.0",
